@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -42,7 +41,6 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['ceklogin', 'cekrole:admin,guru'])->group(function () {
 
-    // Dashboard Admin dan Guru
     Route::get('/dashboard', [AuthController::class, 'dashboard'])
         ->name('dashboard');
 
@@ -54,7 +52,6 @@ Route::middleware(['ceklogin', 'cekrole:admin,guru'])->group(function () {
 
         Route::get('/pdf', [LaporanController::class, 'exportPdf'])
             ->name('laporan.pdf');
-
     });
 
 });
@@ -63,9 +60,6 @@ Route::middleware(['ceklogin', 'cekrole:admin,guru'])->group(function () {
 /*
 |--------------------------------------------------------------------------
 | AKSES KHUSUS ADMIN
-|--------------------------------------------------------------------------
-| Admin dapat mengelola data master dan memantau rekap nilai.
-| Admin tidak mendapatkan route untuk menginput atau mengubah nilai.
 |--------------------------------------------------------------------------
 */
 
@@ -84,14 +78,19 @@ Route::middleware(['ceklogin', 'cekrole:admin'])->group(function () {
     Route::post('/guru/{id}/penugasan', [GuruController::class, 'simpanPenugasan'])
         ->name('guru.penugasan.simpan');
 
+    // Rapor: hanya Admin yang dapat melihat dan mencetak
+    Route::resource('rapor', RaporController::class)
+        ->only(['index', 'show']);
+
+    Route::get('/rapor/{id}/pdf', [RaporController::class, 'pdf'])
+        ->name('rapor.pdf');
+
 });
 
 
 /*
 |--------------------------------------------------------------------------
 | AKSES KHUSUS GURU
-|--------------------------------------------------------------------------
-| Guru dapat mengelola penilaian sesuai penugasan dan konteksnya.
 |--------------------------------------------------------------------------
 */
 
@@ -123,7 +122,6 @@ Route::middleware(['ceklogin', 'cekrole:guru'])->group(function () {
 
     })->name('guru.get-siswa');
 
-
     // Tujuan Pembelajaran
     Route::resource('tujuan-pembelajaran', TujuanPembelajaranController::class);
 
@@ -153,13 +151,5 @@ Route::middleware(['ceklogin', 'cekrole:guru'])->group(function () {
 
     Route::delete('/presensi/{id}', [PresensiSikapController::class, 'destroy'])
         ->name('presensi.destroy');
-
-    // Rapor Guru
-    Route::resource('rapor', RaporController::class)
-        ->only(['index', 'show']);
-
-    Route::get('/rapor/{id}/pdf', [RaporController::class, 'pdf'])
-        ->name('rapor.pdf');
-
 
 });

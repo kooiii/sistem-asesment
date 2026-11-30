@@ -60,15 +60,22 @@
         }
 
         .brand-icon {
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             border-radius: 12px;
-            background: rgba(255,255,255,.15);
+            background: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 21px;
+            padding: 4px;
             flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         .sidebar-brand h5 {
@@ -489,7 +496,11 @@
 
     <div class="sidebar-brand">
         <div class="brand-icon">
-            <i class="fas fa-graduation-cap"></i>
+            <img
+                src="{{ asset('images/logo-sekolah.png') }}"
+                alt="Logo SMK Negeri 1 Sungai Tebelian"
+                class="brand-logo"
+            >
         </div>
 
         <div>
@@ -576,10 +587,10 @@
         <div class="menu-label">Penilaian</div>
 
         <a href="{{ route('nilai-formatif.index') }}"
-   class="{{ request()->routeIs('nilai-formatif.*') ? 'active' : '' }}">
-    <i class="fas fa-clipboard-list"></i>
-    Penilaian Formatif
-</a>
+           class="{{ request()->routeIs('nilai-formatif.*') ? 'active' : '' }}">
+            <i class="fas fa-clipboard-list"></i>
+            Penilaian Formatif
+        </a>
 
         <div class="sumatif-menu">
 

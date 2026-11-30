@@ -7,6 +7,30 @@
     <title>Rapor Siswa</title>
 
     <style>
+
+        .kop-rapor {
+            width: 100%;
+            border: none;
+            margin-top: 10px;
+        }
+
+        .kop-rapor td {
+            border: none;
+            padding: 5px;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .logo-sekolah {
+            width: 90px;
+            height: 90px;
+        }
+
+        .garis-kop {
+            border: none;
+            border-top: 3px solid #000;
+            margin-top: 10px;
+        }
         body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 12px;
@@ -77,9 +101,24 @@
 
 <body>
 
-    <h2>RAPOR HASIL BELAJAR</h2>
+    <table class="kop-rapor">
+    <tr>
+        <td width="120">
+            <img src="{{ public_path('images/logo-sekolah.png') }}"
+                 alt="Logo Sekolah"
+                 class="logo-sekolah">
+        </td>
 
-    <h3>SMK NEGERI 1 SUNGAI TEBELIAN</h3>
+        <td>
+            <h2>RAPOR HASIL BELAJAR</h2>
+            <h3>SMK NEGERI 1 SUNGAI TEBELIAN</h3>
+        </td>
+
+        <td width="120"></td>
+    </tr>
+    </table>
+
+    <hr class="garis-kop">
 
     {{-- IDENTITAS SISWA --}}
     <table class="identitas">
