@@ -9,6 +9,7 @@
 
         <div>
             <h3>Rapor Semester</h3>
+
             <small class="text-muted">
                 Tahun Ajaran: {{ $tahun->tahun_ajaran }}
                 - Semester {{ $tahun->semester }}
@@ -21,6 +22,12 @@
 
     </div>
 
+    @if(session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="card card-custom">
 
         <div class="card-body">
@@ -30,62 +37,44 @@
                 <table class="table table-bordered table-striped align-middle">
 
                     <thead class="table-light">
-
                         <tr>
-                            <th>No</th>
+                            <th width="60">No</th>
                             <th>Nama Siswa</th>
                             <th>Kelas</th>
-                            <th>Mata Pelajaran</th>
-                            <th>Aksi</th>
+                            <th width="150">Aksi</th>
                         </tr>
-
                     </thead>
 
                     <tbody>
 
                         @forelse($siswas as $siswa)
 
-                            @forelse($mapels as $mapel)
+                            <tr>
 
-                                <tr>
+                                <td>{{ $loop->iteration }}</td>
 
-                                    <td>{{ $loop->parent->iteration }}</td>
+                                <td>{{ $siswa->nama }}</td>
 
-                                    <td>{{ $siswa->nama }}</td>
+                                <td>
+                                    {{ $siswa->kelas->nama_kelas ?? '-' }}
+                                </td>
 
-                                    <td>{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
+                                <td>
+                                    <a href="{{ route('rapor.show', $siswa->id) }}"
+                                       class="btn btn-primary btn-sm">
 
-                                    <td>{{ $mapel->nama_mapel }}</td>
+                                        <i class="fa fa-file-text"></i>
+                                        Lihat Rapor
 
-                                    <td>
-                                        <a href="{{ route('rapor.show', [
-                                            'rapor' => $siswa->id,
-                                            'mapel_id' => $mapel->id
-                                        ]) }}"
-                                           class="btn btn-primary btn-sm">
+                                    </a>
+                                </td>
 
-                                            <i class="fa fa-file-text"></i>
-                                            Lihat Rapor
-
-                                        </a>
-                                    </td>
-
-                                </tr>
-
-                            @empty
-
-                                <tr>
-                                    <td colspan="5" class="text-center">
-                                        Belum ada mata pelajaran.
-                                    </td>
-                                </tr>
-
-                            @endforelse
+                            </tr>
 
                         @empty
 
                             <tr>
-                                <td colspan="5" class="text-center">
+                                <td colspan="4" class="text-center">
                                     Belum ada data siswa.
                                 </td>
                             </tr>

@@ -1,13 +1,22 @@
+
 <!DOCTYPE html>
 <html>
 
 <head>
-
     <meta charset="utf-8">
-
     <title>Rapor Siswa</title>
 
     <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 12px;
+            color: #000;
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin: 0;
+        }
 
         .kop-rapor {
             width: 100%;
@@ -34,439 +43,249 @@
             margin-top: 10px;
         }
 
-        body{
-            font-family: DejaVu Sans, sans-serif;
-            font-size:12px;
-            color:#000;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
         }
 
-        h2,h3{
-            text-align:center;
-            margin:0;
+        table, th, td {
+            border: 1px solid #000;
         }
 
-        p{
-            margin:3px 0;
+        th, td {
+            padding: 8px;
         }
 
-        table{
-            width:100%;
-            border-collapse:collapse;
-            margin-top:15px;
+        th {
+            background: #f2f2f2;
         }
 
-        table,th,td{
-            border:1px solid #000;
+        .text-center {
+            text-align: center;
         }
 
-        th,td{
-            padding:8px;
+        .identitas {
+            border: none;
+            margin-top: 20px;
         }
 
-        th{
-            background:#f2f2f2;
+        .identitas td {
+            border: none;
+            padding: 4px;
         }
 
-        .text-center{
-            text-align:center;
+        .footer {
+            margin-top: 50px;
+            width: 100%;
         }
 
-        .text-right{
-            text-align:right;
+        .footer td {
+            border: none;
+            text-align: center;
         }
 
-        .identitas{
-            border:none;
-            margin-top:20px;
+        .aksi {
+            text-align: right;
+            margin-bottom: 15px;
         }
 
-        .identitas td{
-            border:none;
-            padding:4px;
+        .btn {
+            display: inline-block;
+            padding: 8px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
         }
 
-        .footer{
-            margin-top:50px;
-            width:100%;
+        .btn-pdf {
+            background: #dc3545;
         }
 
-        .footer td{
-            border:none;
-            text-align:center;
+        .btn-kembali {
+            background: #6c757d;
         }
-
     </style>
-
 </head>
 
 <body>
 
-    <div style="text-align:right; margin-bottom:15px;">
-    <a href="{{ route('rapor.pdf', [
-        'rapor' => $siswa->id,
-        'mapel_id' => $mapel->id]) }}"
-       style="
-           display:inline-block;
-           padding:8px 15px;
-           background:#dc3545;
-           color:#fff;
-           text-decoration:none;
-           border-radius:5px;
-       ">
-        Cetak PDF
-    </a>
+    <div class="aksi">
+        <a href="{{ route('rapor.pdf', $siswa->id) }}"
+           class="btn btn-pdf">
+            Cetak PDF
+        </a>
 
-    <a href="{{ route('rapor.index') }}"
-       style="
-           display:inline-block;
-           padding:8px 15px;
-           background:#6c757d;
-           color:#fff;
-           text-decoration:none;
-           border-radius:5px;
-           margin-left:5px;
-       ">
-        Kembali
-    </a>
-</div>
+        <a href="{{ route('rapor.index') }}"
+           class="btn btn-kembali">
+            Kembali
+        </a>
+    </div>
 
     <table class="kop-rapor">
-    <tr>
-        <td width="120">
-            <img src="{{ asset('images/logo-sekolah.png') }}"
-                 alt="Logo Sekolah"
-                 class="logo-sekolah">
-        </td>
+        <tr>
+            <td width="120">
+                <img src="{{ asset('images/logo-sekolah.png') }}"
+                     alt="Logo Sekolah"
+                     class="logo-sekolah">
+            </td>
 
-        <td>
-            <h2>RAPOR HASIL BELAJAR</h2>
-            <h3>SMK NEGERI 1 SUNGAI TEBELIAN</h3>
-        </td>
+            <td>
+                <h2>RAPOR HASIL BELAJAR</h2>
+                <h3>SMK NEGERI 1 SUNGAI TEBELIAN</h3>
+            </td>
 
-        <td width="120"></td>
-    </tr>
+            <td width="120"></td>
+        </tr>
     </table>
 
-<hr class="garis-kop">
+    <hr class="garis-kop">
 
     <table class="identitas">
 
         <tr>
-
-            <td width="180">
-
-                Nama Siswa
-
-            </td>
-
+            <td width="180">Nama Siswa</td>
             <td width="10">:</td>
-
-            <td>
-
-                {{ $siswa->nama }}
-
-            </td>
-
+            <td>{{ $siswa->nama }}</td>
         </tr>
 
         <tr>
-
-            <td>
-
-                Kelas
-
-            </td>
-
+            <td>Kelas</td>
             <td>:</td>
-
-            <td>
-
-                {{ $siswa->kelas->nama_kelas }}
-
-            </td>
-
+            <td>{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
         </tr>
 
         <tr>
-
-            <td>
-
-                Mata Pelajaran
-
-            </td>
-
+            <td>Tahun Ajaran</td>
             <td>:</td>
-
             <td>
-
-                {{ $mapel->nama_mapel }}
-
+                {{ $tahun->tahun_ajaran }}
+                - Semester {{ $tahun->semester }}
             </td>
-
-        </tr>
-
-        <tr>
-
-            <td>
-
-                Tahun Ajaran
-
-            </td>
-
-            <td>:</td>
-
-            <td>
-
-                {{ $tahun->tahun_ajaran }} - Semester {{ $tahun->semester }}
-
-            </td>
-
         </tr>
 
     </table>
+
+
+    <h3 style="margin-top: 20px;">
+        REKAPITULASI HASIL PENILAIAN
+    </h3>
 
     <table>
 
         <thead>
-
             <tr>
-
-                <th width="60">
-
-                    No
-
-                </th>
-
-                <th>
-
-                    Komponen Penilaian
-
-                </th>
-
-                <th width="100">
-
-                    Bobot
-
-                </th>
-
-                <th width="100">
-
-                    Nilai
-
-                </th>
-
+                <th width="35">No</th>
+                <th>Mata Pelajaran</th>
+                <th width="65">Formatif</th>
+                <th width="55">STS</th>
+                <th width="55">SAS</th>
+                <th width="65">Sikap & Presensi</th>
+                <th width="65">Nilai Akhir</th>
+                <th width="55">Predikat</th>
             </tr>
-
         </thead>
 
         <tbody>
 
-            <tr>
+            @forelse($raporMapel as $item)
 
-                <td class="text-center">
+                <tr>
+                    <td class="text-center">
+                        {{ $loop->iteration }}
+                    </td>
 
-                    1
+                    <td>
+                        {{ $item->mapel->nama_mapel }}
+                    </td>
 
-                </td>
+                    <td class="text-center">
+                        {{ number_format($item->formatif, 2) }}
+                    </td>
 
-                <td>
+                    <td class="text-center">
+                        {{ number_format($item->sts, 2) }}
+                    </td>
 
-                    Nilai Formatif
+                    <td class="text-center">
+                        {{ number_format($item->sas, 2) }}
+                    </td>
 
-                </td>
+                    <td class="text-center">
+                        {{ number_format($nilaiSikapPresensi, 2) }}
+                    </td>
 
-                <td class="text-center">
+                    <td class="text-center">
+                        {{ number_format($item->nilaiAkhir, 2) }}
+                    </td>
 
-                    50%
+                    <td class="text-center">
+                        {{ $item->predikat }}
+                    </td>
+                </tr>
 
-                </td>
+            @empty
 
-                <td class="text-center">
+                <tr>
+                    <td colspan="8" class="text-center">
+                        Belum ada data mata pelajaran untuk siswa ini.
+                    </td>
+                </tr>
 
-                    {{ number_format($formatif,2) }}
-
-                </td>
-
-            </tr>
-
-            <tr>
-
-                <td class="text-center">
-
-                    2
-
-                </td>
-
-                <td>
-
-                    Sumatif Tengah Semester (STS)
-
-                </td>
-
-                <td class="text-center">
-
-                    15%
-
-                </td>
-
-                <td class="text-center">
-
-                    {{ number_format($sts,2) }}
-
-                </td>
-
-            </tr>
-
-            <tr>
-
-                <td class="text-center">
-
-                    3
-
-                </td>
-
-                <td>
-
-                    Sumatif Akhir Semester (SAS)
-
-                </td>
-
-                <td class="text-center">
-
-                    20%
-
-                </td>
-
-                <td class="text-center">
-
-                    {{ number_format($sas,2) }}
-
-                </td>
-
-            </tr>
-
-            <tr>
-
-                <td class="text-center">
-
-                    4
-
-                </td>
-
-                <td>
-
-                    Sikap & Presensi
-
-                </td>
-
-                <td class="text-center">
-
-                    15%
-
-                </td>
-
-                <td class="text-center">
-
-                    {{ number_format($nilaiSikapPresensi,2) }}
-
-                </td>
-
-            </tr>
+            @endforelse
 
         </tbody>
 
-        <tfoot>
-
-            <tr>
-
-                <th colspan="3">
-
-                    Nilai Akhir
-
-                </th>
-
-                <th class="text-center">
-
-                    {{ number_format($nilaiAkhir,2) }}
-
-                </th>
-
-            </tr>
-
-        </tfoot>
-
     </table>
 
-    <br>
+
+    <h3 style="margin-top: 25px;">
+        PENILAIAN SIKAP DAN PRESENSI
+    </h3>
 
     <table>
-
         <tr>
-
-            <th width="180">
-
-                Predikat
-
-            </th>
-
-            <td>
-
-                {{ $predikat }}
-
-            </td>
-
+            <th width="50%">Komponen</th>
+            <th>Nilai</th>
         </tr>
 
         <tr>
-
-            <th>
-
-                Deskripsi
-
-            </th>
-
-            <td>
-
-                {{ $deskripsi }}
-
+            <td>Sikap</td>
+            <td class="text-center">
+                {{ number_format($nilaiSikap, 2) }}
             </td>
-
         </tr>
 
+        <tr>
+            <td>Presensi</td>
+            <td class="text-center">
+                {{ number_format($nilaiPresensi, 2) }}
+            </td>
+        </tr>
+
+        <tr>
+            <th>Rata-rata Sikap dan Presensi</th>
+            <th class="text-center">
+                {{ number_format($nilaiSikapPresensi, 2) }}
+            </th>
+        </tr>
     </table>
 
+
     <table class="footer">
-
         <tr>
-
             <td></td>
 
             <td>
-
                 Sintang,
-
                 {{ now()->translatedFormat('d F Y') }}
 
                 <br><br><br><br>
 
-                <strong>
-
-                    {{ $guru->nama }}
-
-                </strong>
-
-                <br>
-
-                NIP.
-
-                {{ $guru->nip }}
-
+                <strong>Admin</strong>
             </td>
-
         </tr>
-
     </table>
 
 </body>
-
 </html>

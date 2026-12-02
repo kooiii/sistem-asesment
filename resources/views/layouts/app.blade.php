@@ -565,6 +565,16 @@
             Rekap Nilai
         </a>
 
+        <li class="nav-item">
+            <a href="{{ route('rapor.index') }}"
+            class="nav-link {{ request()->routeIs('rapor.*') ? 'active' : '' }}">
+
+                <i class="fas fa-file-alt"></i>
+                <span>Rapor Siswa</span>
+
+            </a>
+        </li>
+
     {{-- MENU GURU --}}
     @elseif($role === 'guru')
 

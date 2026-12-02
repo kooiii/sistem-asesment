@@ -188,145 +188,101 @@ class PresensiSikapController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function store(Request $request)
-    {
-        $request->validate([
+    
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'siswa_id' => 'required|array|min:1',
+        'siswa_id.*' => 'required|integer|distinct|exists:siswas,id',
 
-            'siswa_id' => 'required|array',
+        'sikap' => 'required|array',
+        'sikap.*' => 'required|numeric|min:0|max:100',
 
-            'siswa_id.*' => 'required|exists:siswas,id',
+        'presensi' => 'required|array',
+        'presensi.*' => 'required|numeric|min:0|max:100',
+    ]);
 
-            'sikap' => 'required|array',
+    $guru = Guru::with('kelas')
+        ->findOrFail(session('id'));
 
-            'sikap.*' => 'required|numeric|min:0|max:100',
+    $kelasAktif = session('kelas_aktif');
 
-            'presensi' => 'required|array',
-
-            'presensi.*' => 'required|numeric|min:0|max:100',
-
-        ]);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Guru
-        |--------------------------------------------------------------------------
-        */
-
-        $guru = Guru::with([
-            'kelas'
-        ])->findOrFail(session('id'));
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Tahun Ajaran Aktif
-        |--------------------------------------------------------------------------
-        */
-
-        $tahun = TahunAjaran::where(
-            'aktif',
-            true
-        )->first();
-
-        if (!$tahun) {
-
-            return back()->with(
-                'error',
-                'Tahun ajaran aktif belum tersedia.'
-            );
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Pastikan Guru Mengampu Kelas Aktif
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            !$guru->kelas
-                ->pluck('id')
-                ->contains(session('kelas_aktif'))
-        ) {
-            abort(403);
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Simpan Nilai
-        |--------------------------------------------------------------------------
-        */
-
-        foreach (
-            $request->siswa_id as $i => $siswaId
-        ) {
-
-            $siswa = Siswa::findOrFail(
-                $siswaId
-            );
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Pastikan Siswa Berada di Kelas Aktif
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                $siswa->kelas_id !=
-                session('kelas_aktif')
-            ) {
-                continue;
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Pastikan Index Nilai Tersedia
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                !isset($request->sikap[$i]) ||
-                !isset($request->presensi[$i])
-            ) {
-                continue;
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Simpan / Update
-            |--------------------------------------------------------------------------
-            */
-
-            SikapPresensi::updateOrCreate(
-
-                [
-                    'siswa_id' => $siswaId,
-
-                    'tahun_ajaran_id' => $tahun->id
-                ],
-
-                [
-                    'sikap' => $request->sikap[$i],
-
-                    'presensi' => $request->presensi[$i]
-                ]
-
-            );
-        }
-
-
-        return redirect()
-            ->route('presensi.index')
-            ->with(
-                'success',
-                'Data Sikap & Presensi berhasil disimpan.'
-            );
+    if (!$kelasAktif) {
+        return back()->withInput()->with(
+            'error',
+            'Kelas aktif belum dipilih.'
+        );
     }
+
+    // Pastikan Guru mengampu kelas aktif.
+    if (!$guru->kelas->pluck('id')->contains((int) $kelasAktif)) {
+        abort(403);
+    }
+
+    $tahun = TahunAjaran::where('aktif', true)->first();
+
+    if (!$tahun) {
+        return back()->withInput()->with(
+            'error',
+            'Tahun ajaran aktif belum tersedia.'
+        );
+    }
+
+    // Pastikan jumlah seluruh input sama.
+    if (
+        count($validated['siswa_id']) !== count($validated['sikap']) ||
+        count($validated['siswa_id']) !== count($validated['presensi'])
+    ) {
+        return back()->withInput()->with(
+            'error',
+            'Jumlah data siswa dan nilai tidak sesuai.'
+        );
+    }
+
+    try {
+        \Illuminate\Support\Facades\DB::transaction(function () use (
+            $validated,
+            $kelasAktif,
+            $tahun
+        ) {
+            foreach ($validated['siswa_id'] as $i => $siswaId) {
+
+                // Pastikan siswa benar-benar berada di kelas aktif.
+                $siswa = Siswa::where('id', $siswaId)
+                    ->where('kelas_id', $kelasAktif)
+                    ->firstOrFail();
+
+                SikapPresensi::updateOrCreate(
+                    [
+                        'siswa_id' => $siswa->id,
+                        'tahun_ajaran_id' => $tahun->id,
+                    ],
+                    [
+                        'sikap' => $validated['sikap'][$i],
+                        'presensi' => $validated['presensi'][$i],
+                    ]
+                );
+            }
+        });
+
+    } catch (\Throwable $e) {
+
+        report($e);
+
+        return back()->withInput()->with(
+            'error',
+            'Gagal menyimpan penilaian. Periksa log Laravel untuk mengetahui penyebabnya.'
+        );
+    }
+
+    return redirect()
+        ->route('presensi.index')
+        ->with(
+            'success',
+            'Data Sikap dan Presensi berhasil disimpan.'
+        );
+}
+
 
 
     /*
