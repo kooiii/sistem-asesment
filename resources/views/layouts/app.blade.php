@@ -557,6 +557,12 @@
             Mata Pelajaran
         </a>
 
+        <a href="{{ route('tahun-ajaran.index') }}"
+           class="{{ request()->routeIs('tahun-ajaran.*') ? 'active' : '' }}">
+            <i class="fas fa-calendar-alt"></i>
+            Tahun Ajaran
+        </a>
+
         <div class="menu-label">Monitoring Akademik</div>
 
         <a href="{{ route('laporan.index') }}"
@@ -640,11 +646,6 @@
             Rekap Nilai
         </a>
 
-        <a href="{{ route('rapor.index') }}"
-           class="{{ request()->routeIs('rapor.*') ? 'active' : '' }}">
-            <i class="fas fa-file-lines"></i>
-            Rapor
-        </a>
 
     @endif
 

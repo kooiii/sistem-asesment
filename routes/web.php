@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GuruController;
+use App\Http\Controllers\TahunAjaranController;
 use App\Http\Controllers\TujuanPembelajaranController;
 use App\Http\Controllers\NilaiFormatifController;
 use App\Http\Controllers\NilaiSumatifController;
@@ -54,7 +55,7 @@ Route::middleware(['ceklogin', 'cekrole:admin,guru'])->group(function () {
             ->name('laporan.pdf');
     });
 
-});
+}); // PENUTUP MIDDLEWARE ADMIN DAN GURU
 
 
 /*
@@ -70,6 +71,13 @@ Route::middleware(['ceklogin', 'cekrole:admin'])->group(function () {
     Route::resource('siswa', SiswaController::class);
     Route::resource('kelas', KelasController::class);
     Route::resource('mapel', MapelController::class);
+
+    // Pengelolaan Tahun Ajaran
+    Route::resource('tahun-ajaran', TahunAjaranController::class)
+        ->except(['show']);
+
+    Route::post('/tahun-ajaran/{id}/aktifkan', [TahunAjaranController::class, 'aktifkan'])
+        ->name('tahun-ajaran.aktifkan');
 
     // Penugasan guru
     Route::get('/guru/{id}/penugasan', [GuruController::class, 'penugasan'])
